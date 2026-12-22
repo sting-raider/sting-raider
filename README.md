@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/header.svg" width="100%" alt="Ali Khan: an Undertale-inspired battle scene with pixel characters" />
+  <img src="./assets/battle.svg" width="100%" alt="Ali Khan: an Undertale-inspired battle scene with pixel characters" />
 </p>
 
 <p align="center">
@@ -17,9 +17,7 @@
 
 <a href="https://github.com/sting-raider/Plaid"><picture><source media="(max-width: 767px)" srcset="./assets/box-plaid-phone.svg"><img src="./assets/box-plaid.svg" width="100%" alt="Plaid (Rust / C / MIPS). Finds the code inside Nintendo 64 ROMs and turns it into native programs. Several games reach gameplay on Windows, including Super Mario 64."></picture></a>
 
-<a href="https://github.com/sting-raider/cos-acp"><picture><source media="(max-width: 767px)" srcset="./assets/box-cos-acp-phone.svg"><img src="./assets/box-cos-acp.svg" width="100%" alt="cos-acp (Node.js / ACP / MCP). Lets you use ChatGPT from T3 Code, with replies streamed into the editor. Connection dropped? It picks the session back up."></picture></a>
-
-<a href="https://sting-raider.github.io/portfolio/projects/robotic-arm/"><picture><source media="(max-width: 767px)" srcset="./assets/box-arm-phone.svg"><img src="./assets/box-arm.svg" width="100%" alt="6-DOF Robot Arm (Isaac Lab / PyTorch / PPO). A simulated UR10e that learned to reach, with a planner to carry the object to a basket. The planner took verified placements from 5 to 20 in a 48-trial comparison."></picture></a>
+<a href="https://github.com/sting-raider/project-dante"><picture><source media="(max-width: 767px)" srcset="./assets/box-dante-phone.svg"><img src="./assets/box-dante.svg" width="100%" alt="Project DANTE (Python / FastAPI / Next.js / PostgreSQL / Razorpay). A shopping agent that remembers what the merchant promised. If the order breaks a promise, it checks the evidence and requests the refund. Built on test payments."></picture></a>
 
 <a href="https://github.com/sting-raider/RoleAtlas"><picture><source media="(max-width: 767px)" srcset="./assets/box-roleatlas-phone.svg"><img src="./assets/box-roleatlas.svg" width="100%" alt="RoleAtlas (TypeScript / Rust / PostgreSQL). Job search that checks internship eligibility against the employer&#x27;s own listing. Every match links to the evidence."></picture></a>
 

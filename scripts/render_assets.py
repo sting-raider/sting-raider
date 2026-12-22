@@ -6,7 +6,7 @@ import random
 from fontTools.ttLib import TTFont
 
 from sprites import SPRITES
-from theme import BLACK, WHITE, GRAY, YELLOW, ORANGE, RED, KRIS, SUSIE, RALSEI, NOELLE, FONTS, FAMILIES, HEART, STILL, font_css, text
+from theme import BLACK, WHITE, GRAY, YELLOW, ORANGE, RED, KRIS, RALSEI, NOELLE, FONTS, FAMILIES, HEART, STILL, font_css, text
 
 OUT = Path(__file__).resolve().parent.parent / 'assets'
 
@@ -249,7 +249,7 @@ def header():
     words = [(40, 56, 'STING-RAIDER // SYSTEMS · COMPILERS · ROBOTICS', 16, GRAY, 'mono', 'label'),
              (36, 130, 'ALI KHAN', 64, WHITE, 'big', 'title'),
              (40, 178, '* Stay determined. Keep building.', 32, YELLOW, 'mono', 'tagline'),
-             (40, 222, '* Rust servers, N64 recompilers, robot arms.', 24, WHITE, 'mono', 'line1'),
+             (40, 222, '* Rust servers, N64 recompilers, AI agents.', 24, WHITE, 'mono', 'line1'),
              (40, 254, '* Making the results public, failures included.', 24, WHITE, 'mono', 'line2'),
              (40, 312, 'ALI', 24, WHITE, 'big', 'stats'), (150, 312, 'LV 27', 24, WHITE, 'big', 'stats'),
              (300, 312, 'HP', 16, WHITE, 'big', 'stats'), (468, 312, '99 / 99', 24, WHITE, 'big', 'stats'),
@@ -345,9 +345,6 @@ def effects():
                      ''.join(f'<g transform="translate({x} {y})"><g class="up" style="animation-delay:-{d}s">{bone(60, c)}</g></g>'
                              for x, y, d, c in [(11, 34, 0, WHITE), (22, 20, .3, '#14a9ff'), (68, 20, .6, '#14a9ff'), (79, 34, .9, WHITE)]),
                      '<path class="eye" d="M52 34h8v8h-8z"/>'),
-        'prince': (RISE + '.halo{animation:halo 2s steps(8,end) infinite}@keyframes halo{0%{opacity:.9;transform:scale(.2)}100%{opacity:0;transform:scale(1.2)}}',
-                   '<g transform="translate(44 60)"><path class="halo" d="M-24 -12h48v24h-48z M-36 -24h72v48h-72z" fill="none" stroke="#b5e61d" stroke-width="2"/></g>',
-                   sparks('#b5ff6a', [(8, 0), (16, .8), (25, 1.5), (58, .4), (66, 1.2), (75, 1.8)])),
         'tall_skeleton': ('.fly{animation:fly 1.8s linear infinite}@keyframes fly{from{transform:translateX(104px)}to{transform:translateX(-20px)}}'
                           '.spin{animation:spin .6s steps(8,end) infinite}@keyframes spin{to{transform:rotate(360deg)}}',
                           ''.join(f'<g transform="translate(0 {y})"><g class="fly" style="animation-delay:-{d}s"><g class="spin"><g transform="translate(1 -9)">{bone(10, WHITE)}</g></g></g></g>'
@@ -441,12 +438,9 @@ BOXES = {
     'plaid': ('skeleton', RALSEI, 'Plaid', 'Rust / C / MIPS', [
         'Finds the code inside ~Nintendo ~64 ~ROMs and turns it into native programs.',
         'Several games reach gameplay on Windows, including ~Super ~Mario ~64.']),
-    'cos-acp': ('prince', SUSIE, 'cos-acp', 'Node.js / ACP / MCP', [
-        'Lets you use ~ChatGPT ~from ~T3 ~Code, with replies streamed into the editor.',
-        'Connection dropped? It ~picks ~the ~session ~back ~up.']),
-    'arm': ('tall_skeleton', NOELLE, '6-DOF Robot Arm', 'Isaac Lab / PyTorch / PPO', [
-        'A simulated UR10e that ~learned ~to ~reach, with a planner to carry the object to a basket.',
-        'The planner took verified placements ~from ~5 ~to ~20 in a 48-trial comparison.']),
+    'dante': ('tall_skeleton', NOELLE, 'Project DANTE', 'Python / FastAPI / Next.js / PostgreSQL / Razorpay', [
+        "A shopping agent that ~remembers ~what ~the ~merchant ~promised.",
+        'If the order breaks a promise, it checks the evidence and ~requests ~the ~refund. Built on test payments.']),
     'roleatlas': ('goat_mom', '#b98aff', 'RoleAtlas', 'TypeScript / Rust / PostgreSQL', [
         "Job search that checks ~internship ~eligibility against the employer's own listing.",
         'Every match ~links ~to ~the ~evidence.']),
@@ -476,7 +470,7 @@ def parade():
 
 def main():
     files = {
-        'header.svg': header(),
+        'battle.svg': header(),
         'nav-portfolio.svg': nav('PORTFOLIO', 'sword', 0),
         'nav-resume.svg': nav('RÉSUMÉ', 'paper', 1),
         'nav-linkedin.svg': nav('LINKEDIN', 'bubble', 2),
