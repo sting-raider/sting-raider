@@ -9,7 +9,7 @@ import re
 import urllib.parse
 import urllib.request
 
-from theme import BLACK, WHITE, GRAY, YELLOW, font_css
+from theme import BLACK, WHITE, GRAY, YELLOW, RED, HEART, STILL, font_css
 
 USER = os.environ.get('PROFILE_USER', 'sting-raider')
 def fetch(url):
@@ -57,34 +57,36 @@ def render():
         if result.get('incomplete_results'): raise ValueError('Incomplete PR results')
         return result['total_count']
     pr_total, merged = prs(''), prs('is:merged')
-    recent = days[-364:]
-    weeks = [sum(d['count'] for d in recent[i:i+7]) for i in range(0,364,7)]
     # Determination ramp: empty -> blood red -> orange -> yellow.
     colors = ['#161616','#4d0b0b','#a3151b','#ff8c1a',YELLOW]
-    s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="630" viewBox="0 0 1000 630" role="img" aria-labelledby="title desc"><title id="title">Contribution SAVE file</title><desc id="desc">GitHub contribution calendar, weekly totals, and all-time public authored pull requests.</desc><style>{font_css("mono","big")}text{{font-family:mono}}</style><rect width="1000" height="630" fill="{BLACK}"/><rect x="14" y="14" width="972" height="602" fill="none" stroke="{WHITE}" stroke-width="4"/>']
+    # The soul sweeps the calendar in 6 of every 8 seconds; each week jumps and lights up as it passes.
+    motion = ('.wk{animation:wk 8s infinite}@keyframes wk{0%{transform:translateY(-7px);filter:brightness(2.2)}7%,100%{transform:none;filter:none}}'
+              '.sweep{opacity:0;animation:sweep 8s linear infinite}@keyframes sweep{0%{opacity:1;transform:translateX(0)}75%{opacity:1;transform:translateX(901px)}75.1%,100%{opacity:0;transform:translateX(901px)}}'
+              '.hot{animation:hot 1s steps(2,end) infinite alternate}@keyframes hot{to{fill:#fff}}'
+              '.save{transform-box:fill-box;transform-origin:center;animation:save 3s steps(8,end) infinite}@keyframes save{50%{transform:rotate(180deg) scale(.65)}100%{transform:rotate(360deg)}}' + STILL)
+    s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="370" viewBox="0 0 1000 370" role="img" aria-labelledby="title desc"><title id="title">Contribution SAVE file</title><desc id="desc">GitHub contribution calendar and all-time public authored pull requests.</desc><style>{font_css("mono","big")}text{{font-family:mono}}{motion}</style><rect width="1000" height="370" fill="{BLACK}"/><rect x="14" y="14" width="972" height="342" fill="none" stroke="{WHITE}" stroke-width="4"/>']
     def text(x,y,value,size=16,color=WHITE,font='mono'):
         s.append(f'<text x="{x}" y="{y}" font-family="{font}" font-size="{size}" fill="{color}">{html.escape(str(value))}</text>')
-    text(40,54,'* SAVE FILE / CONTRIBUTION HISTORY',32,YELLOW)
-    for x,value,label in [(40,summary[1],'CONTRIBUTIONS / LAST YEAR'),(430,pr_total,'PUBLIC PRs / ALL TIME'),(755,merged,'MERGED / ALL TIME')]:
+    text(55,54,'* SAVE FILE / CONTRIBUTION HISTORY',32,YELLOW)
+    for x,value,label in [(55,summary[1],'CONTRIBUTIONS / LAST YEAR'),(430,pr_total,'PUBLIC PRs / ALL TIME'),(755,merged,'MERGED / ALL TIME')]:
         text(x,110,value,40,WHITE,'big'); text(x,138,label,16,GRAY)
     start = dt.date.fromisoformat(days[0]['date'])
+    week = None
     for d in days:
         date = dt.date.fromisoformat(d['date'])
         col = (date-start).days//7; row=(date.weekday()+1)%7
-        s.append(f'<rect x="{55+col*17}" y="{185+row*17}" width="13" height="13" fill="{colors[d["level"]]}"><title>{d["date"]}: {d["count"]} contributions</title></rect>')
+        if col != week:
+            s.append(('</g>' if week is not None else '') + f'<g class="wk" style="animation-delay:{col*17/901*6-8:.2f}s">')
+            week = col
+        hot = ' class="hot"' if d['level'] == 4 else ''
+        s.append(f'<rect{hot} x="{55+col*17}" y="{185+row*17}" width="13" height="13" fill="{colors[d["level"]]}"><title>{d["date"]}: {d["count"]} contributions</title></rect>')
+    s.append(f'</g><g transform="translate(61 240)"><path class="sweep" d="{HEART}" fill="{RED}"/></g>')
+    s.append(f'<g transform="translate(930 48)"><path class="save" d="M0 -24h6v12h6v6h12v6H12v6H6v12H0V6h-6V0h-12v-6h12v-6H0z" fill="{YELLOW}"/></g>')
     text(55,172,days[0]['date'],16,GRAY); text(807,172,days[-1]['date'],16,GRAY)
     text(55,336,'LESS',16,GRAY)
     for i,c in enumerate(colors): s.append(f'<rect x="{103+i*20}" y="324" width="13" height="13" fill="{c}"/>')
     text(212,336,'MORE',16,GRAY)
-    text(55,380,'* WEEKLY ACTIVITY / LAST 52 WEEKS',24,YELLOW)
-    peak = max(weeks) or 1
-    for i,value in enumerate(weeks):
-        h=120*value/peak
-        s.append(f'<rect x="{55+i*17}" y="{520-h:.1f}" width="12" height="{max(h,1):.1f}" fill="{colors[4] if value==peak else colors[3]}"><title>Week {i+1}: {value} contributions</title></rect>')
-    s.append(f'<path d="M55 522H944" stroke="{GRAY}"/>')
-    text(55,550,f'Peak week: {peak:,} contributions',16,WHITE)
-    text(55,578,'Source: public GitHub calendar + PR search. Contributions include more than commits.',16,GRAY)
-    text(55,600,'Updated '+dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')+' / refreshes daily',16,GRAY)
+    text(564,336,'Updated '+dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')+' / refreshes daily',16,GRAY)
     s.append('</svg>')
     dest=Path('assets/activity.svg'); dest.parent.mkdir(exist_ok=True)
     dest.write_text(''.join(s),encoding='utf-8')

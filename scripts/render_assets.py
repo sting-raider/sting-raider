@@ -1,13 +1,13 @@
-"""Generate the static profile SVGs (header, nav buttons, intro box, build cards). Run locally: python scripts/render_assets.py"""
+"""Generate the static profile SVGs (header, nav buttons, project portraits). Run locally: python scripts/render_assets.py"""
 from pathlib import Path
 import random
 
 from fontTools.ttLib import TTFont
 
-from theme import BLACK, WHITE, GRAY, YELLOW, ORANGE, RED, KRIS, SUSIE, RALSEI, NOELLE, FONTS, FAMILIES, font_css, text
+from sprites import SPRITES
+from theme import BLACK, WHITE, GRAY, YELLOW, ORANGE, RED, KRIS, SUSIE, RALSEI, NOELLE, FONTS, FAMILIES, HEART, STILL, font_css, text
 
 OUT = Path(__file__).resolve().parent.parent / 'assets'
-HEART = 'M-8 -10h6v2h4v-2h6v2h2v2h2v8h-2v2H8v2H6v2H4v2H2v2h-4v-2h-2V8h-2V6h-2V4h-2V2h-2v-8h2v-2h2z'
 
 
 def svg(w, h, label, body, css=''):
@@ -49,41 +49,6 @@ def pixels(rows, palette, scale, x=0, y=0, cls=''):
     inner = ''.join(f'<path fill="{palette[k]}" d="{"".join(d)}"/>' for k, d in paths.items())
     return f'<g{f" class={chr(34)}{cls}{chr(34)}" if cls else ""} transform="translate({x} {y}) scale({scale})">{inner}</g>'
 
-
-# Original pixel sprites in the spirit of the games' casts (body rows + two leg frames for the walk cycle).
-SPRITES = {
-    'kid': ({'h': '#6e4a26', 's': '#f5c896', 'k': '#3a2a1a', 'b': '#4a6bd2', 'm': '#c94fd1', 'p': '#3a55b0', 'o': '#7a4a26'},
-            ['...hhhhhh...', '..hhhhhhhh..', '.hhhhhhhhhh.', '.hhsssssshh.', '.hsksssskshh', '..ssssssss..', '...ssssss...',
-             '..bbbbbbbb..', '.sbmmmmmmbs.', '.sbbbbbbbbs.', '.sbmmmmmmbs.', '..bbbbbbbb..', '..pppppppp..'],
-            ['..ppp..ppp..', '..ppp..ppp..', '.ooo....ooo.'], ['...pp..pp...', '...pp..pp...', '..ooo..ooo..']),
-    'skeleton': ({'w': '#ffffff', 'k': '#000000', 'f': '#cfcfd6', 'b': '#2e66c1', 'd': '#3a3a4a', 'q': '#ff8fc8'},
-                 ['...wwwwww...', '.wwwwwwwwww.', 'wwwwwwwwwwww', 'wwkkwwwwkkww', 'wwkkwwwwkkww', 'wwwwwkkwwwww', '.wwkwkwkwkw.',
-                  '..wwwwwwww..', 'fbbbbbbbbbbf', 'bbbbbbbbbbbb', 'bbbbbffbbbbb', 'wbbbbffbbbbw', 'wbbbbbbbbbbw'],
-                 ['.dddddddddd.', '..ww....ww..', '.qqq....qqq.'], ['.dddddddddd.', '...ww..ww...', '..qqq..qqq..']),
-    'tall_skeleton': ({'w': '#ffffff', 'k': '#000000', 'r': '#e0302a', 'y': '#f2c12e', 'b': '#3b6fd9'},
-                      ['...wwwwww...', '..wwwwwwww..', '..wkkwwkkw..', '..wwwwkwww..', '..wkwkwkww..', '...wwwwww...',
-                       '.rrrrrrrrrr.', 'rr.wyyyyw.rr', 'r.wwwwwwww..', '..wwyyyyww..', '..wwwwwwww..', '.rwwwwwwwwr.', '..bbbbbbbb..'],
-                      ['..ww....ww..', '..ww....ww..', '..ww....ww..', '.rrr....rrr.', '.rrr....rrr.'],
-                      ['...ww..ww...', '...ww..ww...', '...ww..ww...', '..rrr..rrr..', '..rrr..rrr..']),
-    'goat_mom': ({'h': '#f0d9a8', 'w': '#ffffff', 'k': '#000000', 'q': '#ff9aa8', 'p': '#7d4ab5'},
-                 ['..h......h..', '..hh....hh..', '...wwwwww...', '..wwwwwwww..', 'wwwkwwwwkwww', 'ww.wwwwww.ww', '...wwqqww...',
-                  '....wwww....', '..pppppppp..', '.pppppppppp.', 'wppppwwppppw', 'wppppppppppw', '.pppppppppp.', '.pppppppppp.'],
-                 ['.pppppppppp.', '..ww....ww..'], ['.pppppppppp.', '...ww..ww...']),
-    'hero': ({'h': '#5a3a22', 's': '#f2d2b8', 'g': '#3fa34d', 'y': '#f0d040', 'd': '#2b3a8f', 'o': '#6b4a2a'},
-             ['...hhhhhh...', '..hhhhhhhh..', '.hhhhhhhhhh.', '.hhhhhhhhhh.', '.hhsssssshh.', '.hhsssssshh.', '..h.ssss.h..',
-              '..gggggggg..', '.sggggggggs.', '.syyyyyyyys.', '.sggggggggs.', '..gggggggg..', '..dddddddd..'],
-             ['..ddd..ddd..', '.ooo....ooo.'], ['...dd..dd...', '..oo...oo...']),
-    'bruiser': ({'e': '#a8327a', 'u': '#8f7ccf', 'w': '#ffffff', 'j': '#565b78', 'n': '#3d3570', 'o': '#6b4a2a'},
-                ['.ee.eeee.ee.', 'eeeeeeeeeeee', 'eeeeeeeeeeee', 'eeuuuuuuuuee', 'eeuuuuuuuuee', '.euuwwwwuue.', '..uuuuuuuu..',
-                 '.jjjjjjjjjj.', 'jjjjjjjjjjjj', 'ujjjjjjjjjju', 'ujjjjjjjjjju', '.jjjjjjjjjj.', '..nnnnnnnn..'],
-                ['..nnn..nnn..', '.ooo....ooo.'], ['...nn..nn...', '..oo...oo...']),
-    'prince': ({'g': '#2fa860', 'f': '#5a5a6e', 'w': '#ffffff', 'q': '#ff73b5'},
-               ['.....g......', '....ggg.....', '...ggggg....', '..ggggggg...', '.ggggggggggg', '..fffffff...', '..fwfffwf...',
-                '...fffff....', '..qqqqqqq...', '.gggggggggg.', 'fggggggggggf', '.gggggggggg.', '.gggggggggg.'],
-               ['.gggggggggg.', '..ff....ff..'], ['.gggggggggg.', '...ff..ff...']),
-}
-for _name, (_pal, _body, _a, _b) in SPRITES.items():  # self-check: every sprite row is the same width
-    assert len({len(r) for r in _body + _a + _b}) == 1, _name
 
 # A white dog driving a toy coupe, side view facing right.
 CAR = ({'o': '#ff8c1a', 'y': '#ffc83d', 'w': '#ffffff', 'k': '#000000', 'g': '#6a6a6a', 'r': '#e8243c', 'd': '#a3122a'},
@@ -142,7 +107,7 @@ def scene(names, platforms, T=60.0, seed=27, dt=.05):
     lines = {}
     for p in platforms: lines.setdefault(p[3], []).append(p)
     roads = [l for l in lines if l not in ('label', 'arena')]
-    cw, ch, speed, scale = len(CAR[1][0]) * 3, len(CAR[1]) * 3, 260, 3
+    cw, ch, speed, scale = len(CAR[1][0]) * 3, len(CAR[1]) * 3, 260, 2
     drive_at = [5 + 7 * k for k in range(5)]  # last drive ends well before the walk home
     drives, blasts, active = [], [], None
 
@@ -253,7 +218,7 @@ def typewriter(i, x, y, value, size, start, dur, cycle):
     """Cover the line with a black block that steps right one character at a time."""
     w, n = len(value) * size / 2, len(value)  # mono font: every glyph is half an em wide
     p0, p1 = start / cycle * 100, (start + dur) / cycle * 100
-    css = (f'.tw{i}{{animation:tw{i} {cycle}s steps({n},end) infinite}}'
+    css = (f'.tw{i}{{animation:tw{i} {cycle}s steps({n},end) forwards}}'
            f'@keyframes tw{i}{{0%,{p0:.2f}%{{transform:translateX(0)}}{p1:.2f}%,100%{{transform:translateX({w}px)}}}}')
     box = f'x="{x}" y="{y - size}" width="{w + 2}" height="{size * 1.3}"'
     return css, (f'<clipPath id="c{i}"><rect {box}/></clipPath>'
@@ -270,6 +235,8 @@ def header():
            '.dodge-label{animation:dodgelabel 10s steps(1,end) infinite}.hold-label{animation:holdlabel 10s steps(1,end) infinite;opacity:0}'
            '.save{transform-box:fill-box;transform-origin:center;animation:save 3s steps(8,end) infinite}.spark{animation:spark 3s ease-out infinite}'
            '.star{animation:twinkle 4s steps(3,end) infinite}'
+           '.wave{animation:wave 4s ease-in-out infinite}@keyframes wave{0%,16%,100%{transform:none}8%{transform:translateY(-9px)}}'
+           '.shoot{opacity:0;animation:shoot 8s linear infinite}@keyframes shoot{0%{opacity:1;transform:none}12%{opacity:0;transform:translate(-420px,190px)}100%{opacity:0;transform:translate(-420px,190px)}}'
            '@keyframes dodge{0%,14%{transform:translate(0,-10px)}18%,24%{transform:translate(0,24px)}28%,46%{transform:translate(0,-10px)}50%,76%{transform:translate(0,0)}84%,92%{transform:translate(35px,0)}100%{transform:translate(0,-10px)}}'
            '@keyframes whitewave{0%{transform:translateX(0);opacity:1}46%{transform:translateX(-680px);opacity:1}47%,100%{transform:translateX(-680px);opacity:0}}'
            '@keyframes bluewave{0%,50%{transform:translateX(0);opacity:0}51%{transform:translateX(0);opacity:1}76%{transform:translateX(-285px);opacity:1}77%,100%{transform:translateX(-285px);opacity:0}}'
@@ -278,10 +245,10 @@ def header():
            '@keyframes spark{0%{opacity:0;transform:translateY(0)}25%{opacity:1}100%{opacity:0;transform:translateY(-50px)}}@keyframes twinkle{50%{opacity:.2}}']
     tw_css, tw = typewriter(0, 40, 178, '* Stay determined. Keep building.', 32, .5, 2.2, 10)
     # (x, y, text, size, colour, font, line): each line is a level the sprites stand on and the car can drive along.
-    words = [(40, 56, 'STING-RAIDER // AI · REINFORCEMENT LEARNING · SYSTEMS', 16, GRAY, 'mono', 'label'),
+    words = [(40, 56, 'STING-RAIDER // SYSTEMS · COMPILERS · ROBOTICS', 16, GRAY, 'mono', 'label'),
              (36, 130, 'ALI KHAN', 64, WHITE, 'big', 'title'),
              (40, 178, '* Stay determined. Keep building.', 32, YELLOW, 'mono', 'tagline'),
-             (40, 222, '* Teaching machines to drive, grasp, and think.', 24, WHITE, 'mono', 'line1'),
+             (40, 222, '* Rust servers, N64 recompilers, robot arms.', 24, WHITE, 'mono', 'line1'),
              (40, 254, '* Making the results public, failures included.', 24, WHITE, 'mono', 'line2'),
              (40, 312, 'ALI', 24, WHITE, 'big', 'stats'), (150, 312, 'LV 27', 24, WHITE, 'big', 'stats'),
              (300, 312, 'HP', 16, WHITE, 'big', 'stats'), (468, 312, '99 / 99', 24, WHITE, 'big', 'stats'),
@@ -295,10 +262,14 @@ def header():
     bones = ''.join(f'<g transform="translate({x} {y})"><path d="{bone.format(h=h)}"/></g>'
                     for x, y, h in [(966, 98, 31), (966, 181, 59), (1116, 98, 66), (1116, 216, 24), (1266, 98, 31), (1266, 181, 59)])
     stars = ''.join(f'<path class="star" style="animation-delay:{d}s" d="M{x} {y}v8m-4 -4h8" stroke="{WHITE}"/>'
-                    for x, y, d in [(630, 88, 2), (666, 140, 0), (560, 250, 1), (902, 40, 2), (600, 52, 1)])
+                    for x, y, d in [(630, 88, 2), (666, 140, 0), (664, 236, 1), (902, 40, 2), (600, 52, 1)])
     body = [
         f'<rect x="14" y="14" width="972" height="412" fill="none" stroke="{WHITE}" stroke-width="4"/>',
-        *(text(*w[:6]) for w in words), tw,
+        *(text(*w[:6]) for w in words if w[6] != 'title'), tw,
+        # The name ripples letter by letter; platforms still use the resting position.
+        *(text(36 + width('ALI KHAN'[:i], 64, 'big'), 130, c, 64, WHITE, 'big', f' class="wave" style="animation-delay:{i * .12:.2f}s"')
+          for i, c in enumerate('ALI KHAN') if c != ' '),
+        *(f'<path class="shoot" style="animation-delay:{d}s" d="M{x} {y}h26v3h-26z" fill="{WHITE}"/>' for x, y, d in [(1000, 24, 1), (1000, 60, 4), (760, 22, 6.5)]),
         # Undertale-style battle status line.
         f'<rect x="336" y="290" width="112" height="24" fill="{RED}"/><rect x="336" y="290" width="112" height="24" fill="{YELLOW}"/>',
         # Soul arena.
@@ -328,60 +299,105 @@ ICONS = {
 }
 
 
-def nav(label, icon, selected=False):
-    color = YELLOW if selected else ORANGE
-    mark = (f'<use href="#h" transform="translate(28 30) scale(1.2)" fill="{RED}"/>' if selected
-            else pixels(ICONS[icon], {'o': color}, 3, 13, 15))
+def nav(label, icon, turn):
+    """The soul visits the four buttons in turn, two seconds each; `turn` is this button's place in the loop."""
     w = width(label, 32, 'bold')
-    body = (f'<defs><path id="h" d="{HEART}"/></defs>'
-            f'<rect x="4" y="4" width="232" height="52" fill="none" stroke="{color}" stroke-width="4"/>{mark}'
-            + text(round(50 + (182 - w) / 2), 42, label, 32, color, 'bold'))
-    return svg(240, 60, label, body, font_css('bold'))
+    face = lambda color, mark: (f'<rect x="4" y="4" width="232" height="52" fill="none" stroke="{color}" stroke-width="4"/>{mark}'
+                                + text(round(50 + (182 - w) / 2), 42, label, 32, color, 'bold'))
+    soul = f'<g transform="translate(28 30) scale(1.2)"><path class="beat" d="{HEART}" fill="{RED}"/></g>'
+    css = (font_css('bold') + f'.on{{opacity:{int(turn == 0)};animation:on 8s -{(8 - 2 * turn) % 8}s infinite}}'
+           f'.off{{opacity:{int(turn != 0)};animation:off 8s -{(8 - 2 * turn) % 8}s infinite}}'
+           '@keyframes on{0%,24.99%{opacity:1}25%,100%{opacity:0}}@keyframes off{0%,24.99%{opacity:0}25%,100%{opacity:1}}'
+           '.beat{animation:beat .5s steps(2,end) infinite alternate}@keyframes beat{to{transform:scale(1.25)}}' + STILL)
+    return svg(240, 60, label, f'<g class="off">{face(ORANGE, pixels(ICONS[icon], {"o": ORANGE}, 3, 13, 15))}</g>'
+                               f'<g class="on">{face(YELLOW, soul)}</g>', css)
 
 
-def intro():
-    lines = [("* I'm Ali — CS @ VIT Vellore '27.", WHITE),
-             ('* I build AI systems that have to survive outside a notebook.', WHITE),
-             ('* (Open to SWE / AI engineering internships.)', GRAY)]
-    css, body, t = [font_css('mono'), 'text{white-space:pre}'], [], .4
-    for i, (line, color) in enumerate(lines):
-        y = 66 + i * 40
-        c, cover = typewriter(i, 44, y, line, 24, t, len(line) / 30, 14)
-        css.append(c); body += [text(44, y, line, 24, color), cover]
-        t += len(line) / 30 + .4
-    css.append('@media(prefers-reduced-motion:reduce){.cover{display:none}}')
-    box = f'<rect x="16" y="16" width="968" height="156" fill="none" stroke="{WHITE}" stroke-width="6"/>'
-    return svg(1000, 240, "About Ali: CS at VIT Vellore '27, builds AI systems that survive outside a notebook, open to SWE / AI engineering internships. Selected builds below.",
-               box + ''.join(body) + text(20, 224, '* SELECTED BUILDS', 32, YELLOW), ''.join(css))
+BONE = '<path d="M-5 0h4v2h2v-2h4v4h-2v{h}h2v4h-4v-2h-2v2h-4v-4h2v-{h}h-2z" fill="{c}"/>'
 
 
-def card(title, lines, stack, status, accent):
-    body = (f'<rect x="6" y="6" width="468" height="192" fill="none" stroke="{WHITE}" stroke-width="4"/>'
-            f'<rect x="6" y="6" width="468" height="8" fill="{accent}"/>'
-            f'<path d="{HEART}" transform="translate(34 46) scale(.9)" fill="{RED}"/>'
-            + text(56, 56, title, 32, WHITE, 'bold')
-            + ''.join(text(26, 96 + i * 26, line, 20) for i, line in enumerate(lines))
-            + text(26, 152, stack, 20, accent) + text(26, 182, status + ' >>', 16, GRAY))
-    label = f'{title}: {" ".join(lines)} {status}. {stack}'
-    return svg(480, 204, label, body, font_css('bold', 'mono') + 'text{white-space:pre}')
+def sparks(color, spots):
+    """Little plus signs that float up and fade."""
+    return ''.join(f'<path class="rise" style="animation-delay:-{d}s" d="M{x} 74h2v-2h2v2h2v2h-2v2h-2v-2h-2z" fill="{color}"/>' for x, d in spots)
+
+
+RISE = '.rise{animation:rise 2s steps(10,end) infinite}@keyframes rise{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-66px)}}'
+
+
+def effects():
+    """Signature move per character: name -> (css, drawn behind, drawn in front). Tile interior is 4..84."""
+    bone = lambda h, c: BONE.format(h=h, c=c)
+    fire = ''.join(f'<g transform="rotate({a} 44 46) translate(44 10)"><g class="flick"><path d="M-4 -6h4v-2h2v4h2v8h-2v2h-6v-2h-2v-6h2z" fill="#ff8c1a"/>'
+                   f'<path d="M-2 0h4v4h-4z" fill="{YELLOW}"/></g></g>' for a in range(0, 360, 72))
+    tail = {'r': '#f0322c', 'R': '#a81c1c'}
+    return {
+        'kid': (RISE + '.soul{animation:float 2s steps(8,end) infinite}@keyframes float{50%{transform:translateY(5px) scale(1.25)}}',
+                sparks(YELLOW, [(9, 0), (17, 1.1), (66, .6), (74, 1.6)]),
+                f'<g transform="translate(44 14) scale(.6)"><path class="soul" d="{HEART}" fill="{RED}"/></g>'),
+        'skeleton': ('.up{animation:up 1.6s steps(8,end) infinite}@keyframes up{0%,100%{transform:translateY(64px)}40%,60%{transform:translateY(0)}}'
+                     '.eye{opacity:0;animation:eye 3.2s steps(1,end) infinite}@keyframes eye{50%{opacity:1;fill:#22e0ff}58%{fill:#ffff00}66%{fill:#22e0ff}74%{fill:#ffff00}82%{fill:#22e0ff}90%{opacity:0}}',
+                     ''.join(f'<g transform="translate({x} {y})"><g class="up" style="animation-delay:-{d}s">{bone(60, c)}</g></g>'
+                             for x, y, d, c in [(11, 34, 0, WHITE), (22, 20, .3, '#14a9ff'), (68, 20, .6, '#14a9ff'), (79, 34, .9, WHITE)]),
+                     '<path class="eye" d="M52 34h8v8h-8z"/>'),
+        'prince': (RISE + '.halo{animation:halo 2s steps(8,end) infinite}@keyframes halo{0%{opacity:.9;transform:scale(.2)}100%{opacity:0;transform:scale(1.2)}}',
+                   '<g transform="translate(44 60)"><path class="halo" d="M-24 -12h48v24h-48z M-36 -24h72v48h-72z" fill="none" stroke="#b5e61d" stroke-width="2"/></g>',
+                   sparks('#b5ff6a', [(8, 0), (16, .8), (25, 1.5), (58, .4), (66, 1.2), (75, 1.8)])),
+        'tall_skeleton': ('.fly{animation:fly 1.8s linear infinite}@keyframes fly{from{transform:translateX(104px)}to{transform:translateX(-20px)}}'
+                          '.spin{animation:spin .6s steps(8,end) infinite}@keyframes spin{to{transform:rotate(360deg)}}',
+                          ''.join(f'<g transform="translate(0 {y})"><g class="fly" style="animation-delay:-{d}s"><g class="spin"><g transform="translate(1 -9)">{bone(10, WHITE)}</g></g></g></g>'
+                                  for y, d in [(20, 0), (48, .7), (70, 1.3)]),
+                          pixels(['rrr...', '.rrrrr', '...RRR'], tail, 2, 12, 40, 'fa') + pixels(['...rrr', '.rrrrr', 'rrRR..'], tail, 2, 12, 40, 'fb')),
+        'goat_mom': ('.ring{transform-origin:44px 46px;animation:ring 4s linear infinite}@keyframes ring{to{transform:rotate(360deg)}}'
+                     '.flick{animation:flick .3s steps(2,end) infinite}@keyframes flick{50%{transform:scale(1.4)}}', f'<g class="ring">{fire}</g>', ''),
+        'bruiser': ('.cut{stroke-dasharray:120;stroke-dashoffset:120;animation:cut 2s linear infinite}@keyframes cut{0%,55%{stroke-dashoffset:120;opacity:1}70%{stroke-dashoffset:0;opacity:1}85%,100%{stroke-dashoffset:0;opacity:0}}'
+                    '.body{animation:hit 2s steps(1,end) infinite}@keyframes hit{50%{transform:translateX(-5px)}58%{transform:translateX(5px)}66%{transform:translateX(-3px)}74%{transform:translateX(2px)}82%{transform:none}}',
+                    '', '<path class="cut" d="M78 8C84 44 52 74 10 78" fill="none" stroke="#ff4fd8" stroke-width="8"/><path class="cut" d="M78 8C84 44 52 74 10 78" fill="none" stroke="#fff" stroke-width="3"/>'),
+    }
+
+
+def portrait(name, accent):
+    """Dialogue-box portrait: one cast member performing in a black tile, readable on light and dark pages."""
+    css, back, front = effects()[name]
+    char = sprite(name, 44 - len(SPRITES[name][1][0]), 84, 2, 0)
+    return svg(88, 88, name.replace('_', ' '),
+               f'<defs><clipPath id="t"><path d="M4 4h80v80h-80z"/></clipPath></defs><g clip-path="url(#t)" shape-rendering="crispEdges">'
+               f'{back}<g class="body">{char}</g>{front}</g>'
+               f'<rect x="2" y="2" width="84" height="84" fill="none" stroke="{accent}" stroke-width="4"/>',
+               WALK.replace('.36s', '.7s') + css + STILL)
+
+
+def parade():
+    """Footer: the whole cast runs across the screen with the dog-car right behind them."""
+    ground, cast = 112, ''
+    for i, name in enumerate(['prince', 'goat_mom', 'kid', 'skeleton', 'hero', 'tall_skeleton', 'bruiser']):
+        cast += f'<g class="hop" style="animation-delay:-{i * .37:.2f}s">{sprite(name, 130 + i * 82, ground, 2, i * .05)}</g>'
+    car = f'<g class="bump">{pixels(CAR[1], CAR[0], 3, 0, ground - len(CAR[1]) * 3)}</g>'
+    puffs = ''.join(f'<rect class="puff" style="animation-delay:-{d}s" x="-8" y="{ground - 12}" width="8" height="8" fill="{GRAY}"/>' for d in (0, .2, .4))
+    stars = ''.join(f'<path class="star" style="animation-delay:-{i % 5 * .5}s" d="M{37 + i * 71} {14 + i * 37 % 34}v8m-4 -4h8" stroke="{WHITE}"/>' for i in range(14))
+    css = (WALK.replace('.36s', '.24s') + '.run{transform:translateX(130px);animation:run 14s linear infinite}@keyframes run{from{transform:translateX(-740px)}to{transform:translateX(1040px)}}'
+           '.hop{animation:hop 1.3s steps(12,end) infinite}@keyframes hop{0%,60%,100%{transform:none}80%{transform:translateY(-18px)}}'
+           '.bump{animation:bump .2s steps(1,end) infinite}@keyframes bump{50%{transform:translateY(-3px)}}'
+           '.puff{animation:puff .6s linear infinite}@keyframes puff{to{transform:translate(-34px,-16px);opacity:0}}'
+           '.road{stroke-dasharray:24 16;animation:road .5s linear infinite}@keyframes road{to{stroke-dashoffset:40}}'
+           '.star{animation:twinkle 2.5s steps(3,end) infinite}@keyframes twinkle{50%{opacity:.15}}' + STILL)
+    return svg(1000, 130, 'The cast runs across the screen, chased by a dog in a toy car.',
+               f'{stars}<path class="road" d="M0 116H1000" stroke="{WHITE}" stroke-width="4"/><g class="run" shape-rendering="crispEdges">{puffs}{car}{cast}</g>', css)
 
 
 def main():
     files = {
         'header.svg': header(),
-        'nav-portfolio.svg': nav('PORTFOLIO', 'sword', selected=True),
-        'nav-resume.svg': nav('RÉSUMÉ', 'paper'),
-        'nav-linkedin.svg': nav('LINKEDIN', 'bubble'),
-        'nav-email.svg': nav('EMAIL', 'mail'),
-        'intro.svg': intro(),
-        'build-roleatlas.svg': card('RoleAtlas', ['Qualification-first job discovery', 'with a Rust crawler fleet.'],
-                                    'TypeScript / Rust / PostgreSQL', 'PUBLIC REPOSITORY', KRIS),
-        'build-aegisflow.svg': card('AegisFlow', ['Network intrusion detection,', 'with public evaluation results.'],
-                                    'Python / PyTorch / Suricata', 'PUBLIC REPOSITORY', SUSIE),
-        'build-plaid.svg': card('Plaid', ['Researching N64 ROM-to-native', 'recompilation. Discovery comes first.'],
-                                'Rust / Python / MIPS', 'IN PROGRESS / PUBLIC REPOSITORY', RALSEI),
-        'build-arm.svg': card('6-DOF Arm RL', ['Teaching a UR10e to reach,', 'grasp, lift, and place.'],
-                              'Isaac Lab / PyTorch / PPO', 'PRIVATE REPO / PUBLIC WRITE-UP', NOELLE),
+        'nav-portfolio.svg': nav('PORTFOLIO', 'sword', 0),
+        'nav-resume.svg': nav('RÉSUMÉ', 'paper', 1),
+        'nav-linkedin.svg': nav('LINKEDIN', 'bubble', 2),
+        'nav-email.svg': nav('EMAIL', 'mail', 3),
+        'parade.svg': parade(),
+        'cast-moddedmc.svg': portrait('kid', KRIS),
+        'cast-plaid.svg': portrait('skeleton', RALSEI),
+        'cast-cos-acp.svg': portrait('prince', SUSIE),
+        'cast-arm.svg': portrait('tall_skeleton', NOELLE),
+        'cast-roleatlas.svg': portrait('goat_mom', KRIS),
+        'cast-aegisflow.svg': portrait('bruiser', SUSIE),
     }
     for name, content in files.items():
         (OUT / name).write_text(content, encoding='utf-8')
