@@ -1,4 +1,5 @@
-"""Generate the static profile SVGs (header, nav buttons, project portraits). Run locally: python scripts/render_assets.py"""
+"""Generate the static profile SVGs (header, nav buttons, dialogue boxes, banners, footer). Run locally: python scripts/render_assets.py"""
+import html
 from pathlib import Path
 import random
 
@@ -334,6 +335,11 @@ def effects():
         'kid': (RISE + '.soul{animation:float 2s steps(8,end) infinite}@keyframes float{50%{transform:translateY(5px) scale(1.25)}}',
                 sparks(YELLOW, [(9, 0), (17, 1.1), (66, .6), (74, 1.6)]),
                 f'<g transform="translate(44 14) scale(.6)"><path class="soul" d="{HEART}" fill="{RED}"/></g>'),
+        'hero': (RISE + '.soul{animation:float 2s steps(8,end) infinite}@keyframes float{50%{transform:translateY(5px) scale(1.25)}}'
+                 '.blade{animation:blade 2s steps(10,end) infinite}@keyframes blade{0%,40%,100%{transform:rotate(0)}60%{transform:rotate(28deg)}}',
+                 sparks('#22e0ff', [(8, 0), (15, 1.1), (72, .5)]),
+                 f'<g transform="translate(66 66)"><path class="blade" d="M-2 0v-6h-3v-3h3v-26h2v-3h2v3h2v26h3v3h-3v6z" fill="#d5dcf0"/></g>'
+                 f'<g transform="translate(44 14) scale(.6)"><path class="soul" d="{HEART}" fill="{RED}"/></g>'),
         'skeleton': ('.up{animation:up 1.6s steps(8,end) infinite}@keyframes up{0%,100%{transform:translateY(64px)}40%,60%{transform:translateY(0)}}'
                      '.eye{opacity:0;animation:eye 3.2s steps(1,end) infinite}@keyframes eye{50%{opacity:1;fill:#22e0ff}58%{fill:#ffff00}66%{fill:#22e0ff}74%{fill:#ffff00}82%{fill:#22e0ff}90%{opacity:0}}',
                      ''.join(f'<g transform="translate({x} {y})"><g class="up" style="animation-delay:-{d}s">{bone(60, c)}</g></g>'
@@ -355,15 +361,99 @@ def effects():
     }
 
 
-def portrait(name, accent):
-    """Dialogue-box portrait: one cast member performing in a black tile, readable on light and dark pages."""
+def portrait(name, accent, x, y, scale):
+    """(css, svg) of one cast member performing in an 88px tile."""
     css, back, front = effects()[name]
     char = sprite(name, 44 - len(SPRITES[name][1][0]), 84, 2, 0)
-    return svg(88, 88, name.replace('_', ' '),
-               f'<defs><clipPath id="t"><path d="M4 4h80v80h-80z"/></clipPath></defs><g clip-path="url(#t)" shape-rendering="crispEdges">'
-               f'{back}<g class="body">{char}</g>{front}</g>'
-               f'<rect x="2" y="2" width="84" height="84" fill="none" stroke="{accent}" stroke-width="4"/>',
-               WALK.replace('.36s', '.7s') + css + STILL)
+    return WALK.replace('.36s', '.7s') + css, (
+        f'<defs><clipPath id="t"><path d="M4 4h80v80h-80z"/></clipPath></defs><g transform="translate({x} {y}) scale({scale})">'
+        f'<g clip-path="url(#t)" shape-rendering="crispEdges">{back}<g class="body">{char}</g>{front}</g>'
+        f'<rect x="2" y="2" width="84" height="84" fill="none" stroke="{accent}" stroke-width="4"/></g>')
+
+
+WAVE = '.wave{animation:wave 4s ease-in-out infinite}@keyframes wave{0%,16%,100%{transform:none}8%{transform:translateY(-7px)}}'
+
+
+def ripple(x, y, value, size, color):
+    return ''.join(text(round(x + width(value[:i], size, 'big'), 1), y, c, size, color, 'big', f' class="wave" style="animation-delay:{i * .08:.2f}s"')
+                   for i, c in enumerate(value) if c != ' ')
+
+
+def wrap(value, chars):
+    """Greedy wrap; the '~' that marks a highlighted word takes no room."""
+    lines = ['']
+    for word in value.split():
+        if lines[-1] and len((lines[-1] + ' ' + word).replace('~', '')) > chars: lines.append('')
+        lines[-1] += (' ' if lines[-1] else '') + word
+    return lines
+
+
+def dialogue(name, accent, title, tags, says, phone=False):
+    """Battle-style dialogue box: portrait, rippling title, typed text. '~word' is highlighted in yellow."""
+    w, size, lead = (420, 22, 27) if phone else (1000, 26, 32)
+    x, y, chars = (24, 152, 33) if phone else (218, 104, 57)
+    lines = [('* ' if i == 0 else '  ') + l for part in says for i, l in enumerate(wrap(part, chars - 2))]
+    end = y + (len(lines) - 1) * lead
+    h = end + 30 if phone else max(end + 66, 214)
+    css, tile = portrait(name, accent, *((20, 20, 1.1) if phone else (28, 28, 1.8)))
+    body = [tile, ripple(130 if phone else 218, 52 if phone else 64, title, 17 if phone else 28, accent)]
+    tag_lines = wrap(tags, 33) if phone else [tags]
+    body += [text(130, 80 + i * 20, l, 16, GRAY) if phone else text(218, h - 28, l, 20, accent) for i, l in enumerate(tag_lines)]
+    if not phone:
+        body.append(f'<g transform="translate(946 52)"><path class="beat" d="{HEART}" fill="{RED}"/></g>')
+    t = .3
+    for i, line in enumerate(lines):
+        plain, ly = line.replace('~', ''), y + i * lead
+        words = ' '.join(f'<tspan fill="{YELLOW}">{html.escape(v[1:])}</tspan>' if v[:1] == '~' else html.escape(v) for v in line.split(' '))
+        body.append(f'<text x="{x}" y="{ly}" font-family="mono" font-size="{size}" fill="{WHITE}">{words}</text>')
+        c, cover = typewriter(i, x, ly, plain, size, t, len(plain) / 60, 12)
+        css += c; body.append(cover); t += len(plain) / 60
+    assert t < 12, title
+    frame = f'x="5" y="5" width="{w - 10}" height="{h - 10}" fill="none"'
+    body.append(f'<rect {frame} stroke="{WHITE}" stroke-width="6"/><rect class="chase" {frame} pathLength="100" stroke="{accent}" stroke-width="6"/>')
+    css += (font_css('mono', 'big') + WAVE + BEAT + 'text{white-space:pre}.chase{stroke-dasharray:12 38;animation:chase 5s linear infinite}'
+            '@keyframes chase{to{stroke-dashoffset:-100}}' + STILL + '@media(prefers-reduced-motion:reduce){.cover{display:none}}')
+    return svg(w, h, html.escape(f'{title}. {tags}. {" ".join(says)}'.replace('~', '')), ''.join(body), css)
+
+
+BEAT = '.beat{animation:beat .5s steps(2,end) infinite alternate}@keyframes beat{to{transform:scale(1.25)}}'
+SOULS = ['#ff0000', '#ff8c1a', '#ffff00', '#00c000', '#22e0ff', '#3b6fff', '#d535d9']
+
+
+def banner(value, size):
+    """Centred rippling line flanked by the soul colours."""
+    w = width(value, size, 'big')
+    x = (1000 - w) / 2
+    souls = ''.join(f'<g transform="translate({cx} 48)"><path class="hop" style="animation-delay:-{1.4 - i * .2:.1f}s" d="{HEART}" fill="{c}"/></g>'
+                    for i, c in enumerate(SOULS) for cx in (round(x - 50 - i * 34), round(x + w + 50 + i * 34)) if 0 < cx < 1000)
+    return svg(1000, 90, value.title(), souls + ripple(x, 48 + size * .4, value, size, YELLOW),
+               font_css('big') + WAVE + '.hop{animation:hop 1.4s ease-in-out infinite}@keyframes hop{0%,50%,100%{transform:none}25%{transform:translateY(-14px)}}' + STILL)
+
+
+BOXES = {
+    'about': ('hero', '#22e0ff', 'ALI', 'CS student / Class of 2027', [
+        "I'm Ali. I study computer science at VIT Vellore.",
+        'I spend most of my time on ~moddedMC-rust, plus compilers, robotics and AI.',
+        '~Open ~to ~software ~and ~AI ~engineering ~internships!']),
+    'moddedmc': ('kid', KRIS, 'moddedMC-rust', 'Rust / Java / Fabric', [
+        'A ~Rust ~server ~for ~modded ~Minecraft. Install one mod, get the rest when you join.',
+        "I'm the top contributor, with ~nearly ~1,000 ~merged ~PRs across server and engine."]),
+    'plaid': ('skeleton', RALSEI, 'Plaid', 'Rust / C / MIPS', [
+        'Finds the code inside ~Nintendo ~64 ~ROMs and turns it into native programs.',
+        'Several games reach gameplay on Windows, including ~Super ~Mario ~64.']),
+    'cos-acp': ('prince', SUSIE, 'cos-acp', 'Node.js / ACP / MCP', [
+        'Lets you use ~ChatGPT ~from ~T3 ~Code, with replies streamed into the editor.',
+        'Connection dropped? It ~picks ~the ~session ~back ~up.']),
+    'arm': ('tall_skeleton', NOELLE, '6-DOF Robot Arm', 'Isaac Lab / PyTorch / PPO', [
+        'A simulated UR10e that ~learned ~to ~reach, with a planner to carry the object to a basket.',
+        'The planner took verified placements ~from ~5 ~to ~20 in a 48-trial comparison.']),
+    'roleatlas': ('goat_mom', '#b98aff', 'RoleAtlas', 'TypeScript / Rust / PostgreSQL', [
+        "Job search that checks ~internship ~eligibility against the employer's own listing.",
+        'Every match ~links ~to ~the ~evidence.']),
+    'aegisflow': ('bruiser', '#ff4fd8', 'AegisFlow', 'Python / Suricata / React', [
+        'Groups ~network ~alerts into incidents and shows ~which ~signals ~triggered ~each ~one.',
+        'A research demo for investigating attacks.']),
+}
 
 
 def parade():
@@ -392,13 +482,12 @@ def main():
         'nav-linkedin.svg': nav('LINKEDIN', 'bubble', 2),
         'nav-email.svg': nav('EMAIL', 'mail', 3),
         'parade.svg': parade(),
-        'cast-moddedmc.svg': portrait('kid', KRIS),
-        'cast-plaid.svg': portrait('skeleton', RALSEI),
-        'cast-cos-acp.svg': portrait('prince', SUSIE),
-        'cast-arm.svg': portrait('tall_skeleton', NOELLE),
-        'cast-roleatlas.svg': portrait('goat_mom', KRIS),
-        'cast-aegisflow.svg': portrait('bruiser', SUSIE),
+        'builds.svg': banner('SELECTED BUILDS', 36),
+        'more.svg': banner('SEE ALL PROJECTS', 26),
     }
+    for key, box in BOXES.items():
+        files[f'box-{key}.svg'] = dialogue(*box)
+        files[f'box-{key}-phone.svg'] = dialogue(*box, phone=True)
     for name, content in files.items():
         (OUT / name).write_text(content, encoding='utf-8')
     print('wrote', ', '.join(files))

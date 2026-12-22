@@ -9,49 +9,23 @@
   <a href="mailto:alizaydsab@gmail.com"><img src="./assets/nav-email.svg" width="24%" alt="Email" /></a>
 </p>
 
-I'm Ali, a computer science student at VIT Vellore, class of 2027. Most of my time goes into **moddedMC-rust**, a Rust server for modded Minecraft. I also work on compilers, robotics and AI systems.
+<picture><source media="(max-width: 767px)" srcset="./assets/box-about-phone.svg"><img src="./assets/box-about.svg" width="100%" alt="Ali (CS student / Class of 2027). I&#x27;m Ali. I study computer science at VIT Vellore. I spend most of my time on moddedMC-rust, plus compilers, robotics and AI. Open to software and AI engineering internships!"></picture>
 
-**I'm open to software and AI engineering internships.**
+<h3 align="center"><img src="./assets/builds.svg" width="100%" alt="Selected builds"></h3>
 
-## Selected builds
+<a href="https://github.com/devmogged/moddedMC-rust"><picture><source media="(max-width: 767px)" srcset="./assets/box-moddedmc-phone.svg"><img src="./assets/box-moddedmc.svg" width="100%" alt="moddedMC-rust (Rust / Java / Fabric). A Rust server for modded Minecraft. Install one mod, get the rest when you join. I&#x27;m the top contributor, with nearly 1,000 merged PRs across server and engine."></picture></a>
 
-<img src="./assets/cast-moddedmc.svg" align="left" width="88" alt="" />
+<a href="https://github.com/sting-raider/Plaid"><picture><source media="(max-width: 767px)" srcset="./assets/box-plaid-phone.svg"><img src="./assets/box-plaid.svg" width="100%" alt="Plaid (Rust / C / MIPS). Finds the code inside Nintendo 64 ROMs and turns it into native programs. Several games reach gameplay on Windows, including Super Mario 64."></picture></a>
 
-**[moddedMC-rust](https://github.com/devmogged/moddedMC-rust)** · Rust, Java, Fabric<br>
-A Rust server for modded Minecraft. Players install one companion mod and get the rest when they join. I'm the top contributor, with close to 1,000 merged PRs across the server and [its engine](https://github.com/devmogged/mmc-engine).
-<br clear="left">
+<a href="https://github.com/sting-raider/cos-acp"><picture><source media="(max-width: 767px)" srcset="./assets/box-cos-acp-phone.svg"><img src="./assets/box-cos-acp.svg" width="100%" alt="cos-acp (Node.js / ACP / MCP). Lets you use ChatGPT from T3 Code, with replies streamed into the editor. Connection dropped? It picks the session back up."></picture></a>
 
-<img src="./assets/cast-plaid.svg" align="left" width="88" alt="" />
+<a href="https://sting-raider.github.io/portfolio/projects/robotic-arm/"><picture><source media="(max-width: 767px)" srcset="./assets/box-arm-phone.svg"><img src="./assets/box-arm.svg" width="100%" alt="6-DOF Robot Arm (Isaac Lab / PyTorch / PPO). A simulated UR10e that learned to reach, with a planner to carry the object to a basket. The planner took verified placements from 5 to 20 in a 48-trial comparison."></picture></a>
 
-**[Plaid](https://github.com/sting-raider/Plaid)** · Rust, C, MIPS<br>
-A static recompiler that finds the code inside Nintendo 64 ROMs and turns it into native programs. Several games reach gameplay on Windows, including Super Mario 64.
-<br clear="left">
+<a href="https://github.com/sting-raider/RoleAtlas"><picture><source media="(max-width: 767px)" srcset="./assets/box-roleatlas-phone.svg"><img src="./assets/box-roleatlas.svg" width="100%" alt="RoleAtlas (TypeScript / Rust / PostgreSQL). Job search that checks internship eligibility against the employer&#x27;s own listing. Every match links to the evidence."></picture></a>
 
-<img src="./assets/cast-cos-acp.svg" align="left" width="88" alt="" />
+<a href="https://github.com/sting-raider/AegisFlow"><picture><source media="(max-width: 767px)" srcset="./assets/box-aegisflow-phone.svg"><img src="./assets/box-aegisflow.svg" width="100%" alt="AegisFlow (Python / Suricata / React). Groups network alerts into incidents and shows which signals triggered each one. A research demo for investigating attacks."></picture></a>
 
-**[cos-acp](https://github.com/sting-raider/cos-acp)** · Node.js, ACP, MCP<br>
-An adapter that lets you use ChatGPT from T3 Code. It streams replies into the editor and picks the session back up after a disconnect.
-<br clear="left">
-
-<img src="./assets/cast-arm.svg" align="left" width="88" alt="" />
-
-**[6-DOF robot arm](https://sting-raider.github.io/portfolio/projects/robotic-arm/)** · Isaac Lab, PyTorch, PPO<br>
-A simulated UR10e that learned to reach for an object, with a motion planner to carry it to a basket. The planner raised verified placements from 5 to 20 in a 48-trial comparison.
-<br clear="left">
-
-<img src="./assets/cast-roleatlas.svg" align="left" width="88" alt="" />
-
-**[RoleAtlas](https://github.com/sting-raider/RoleAtlas)** · TypeScript, Rust, PostgreSQL<br>
-A job search workspace that checks internship eligibility against the employer's own listing. You can [take the tour](https://sting-raider.github.io/RoleAtlas/) with sample data.
-<br clear="left">
-
-<img src="./assets/cast-aegisflow.svg" align="left" width="88" alt="" />
-
-**[AegisFlow](https://github.com/sting-raider/AegisFlow)** · Python, Suricata, React<br>
-A research dashboard that groups network alerts into incidents and shows which signals triggered each one.
-<br clear="left">
-
-The [portfolio](https://sting-raider.github.io/portfolio/) has write-ups for these and more.
+<a href="https://sting-raider.github.io/portfolio/"><img src="./assets/more.svg" width="100%" alt="See all projects in my portfolio"></a>
 
 <img src="./assets/activity.svg" width="100%" alt="Contribution heatmap for the last year, with totals for contributions, public PRs and merged PRs. Refreshed daily." />
 
